@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#090b20">
+  <meta name="theme-color" content="#000000">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <meta name="description" content="A little sparkle, a fresh beginning. Watch the live countdown to 2027.">
   <meta property="og:title" content="Hello, 2027 | New Year Countdown">
@@ -21,17 +21,13 @@
       --ease: cubic-bezier(.2,.75,.25,1);
     }
     * { box-sizing: border-box; }
-    html { min-height: 100%; background: #070a1d; }
+    html { min-height: 100%; background: #000; }
     body {
       min-height: 100svh; margin: 0; padding: clamp(18px, 4vw, 42px);
       display: grid; place-items: center; overflow-x: hidden;
       color: var(--ink);
       font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background:
-        radial-gradient(ellipse at 50% 8%, rgba(103, 91, 185, .26), transparent 43%),
-        radial-gradient(ellipse at 12% 82%, rgba(53, 91, 164, .16), transparent 35%),
-        radial-gradient(ellipse at 88% 76%, rgba(163, 100, 130, .12), transparent 32%),
-        linear-gradient(155deg, #111936 0%, #090e27 48%, #050716 100%);
+      background: #000;
     }
     body::before {
       content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .16;
@@ -48,9 +44,9 @@
     main {
       position: relative; z-index: 1; width: min(820px, 100%);
       padding: clamp(26px, 6vw, 64px) clamp(16px, 4vw, 42px) 28px;
-      text-align: center; border: 1px solid rgba(230, 231, 255, .14);
+      text-align: center; border: 1px solid rgba(255, 255, 255, .13);
       border-radius: clamp(24px, 4vw, 38px);
-      background: linear-gradient(145deg, rgba(30, 38, 79, .67), rgba(9, 14, 37, .68));
+      background: #050505;
       box-shadow: 0 30px 100px rgba(0,0,0,.38), inset 0 1px rgba(255,255,255,.11);
       backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
     }
@@ -85,7 +81,7 @@
     .unit {
       min-width: 0; position: relative; padding: clamp(15px, 3vw, 25px) 5px 17px;
       overflow: hidden; border: 1px solid var(--line); border-radius: 19px;
-      background: linear-gradient(150deg, rgba(255,255,255,.085), rgba(255,255,255,.025));
+      background: #080808;
       box-shadow: inset 0 1px rgba(255,255,255,.09), 0 12px 30px rgba(0,0,0,.12);
     }
     .unit::before {
@@ -136,7 +132,26 @@
     }
     .footer { margin-top: 34px; color: #8791b2; font-size: 11px; letter-spacing: .04em; }
     .footer span { color: #d7b779; }
-    @media (max-width: 480px) {
+
+    .year-review { width:min(1040px,100%); margin:clamp(48px,8vw,88px) auto 28px; text-align:left; }
+    .review-kicker { color:#d9b779; font-size:10px; font-weight:800; letter-spacing:.28em; text-transform:uppercase; text-align:center; }
+    .review-title { margin:14px 0 10px; text-align:center; font:500 clamp(35px,7vw,66px)/1 Georgia,serif; letter-spacing:-.045em; }
+    .review-title span { color:#e9c987; }
+    .review-intro { max-width:650px; margin:0 auto 30px; text-align:center; color:#a6a6a6; line-height:1.7; font-size:14px; }
+    .review-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    .review-card { position:relative; padding:23px; min-height:185px; overflow:hidden; border:1px solid #262626; border-radius:20px; background:linear-gradient(145deg,#090909,#020202); box-shadow:inset 0 1px rgba(255,255,255,.035),0 18px 50px rgba(0,0,0,.5); }
+    .review-card::after { content:""; position:absolute; width:150px; height:150px; right:-75px; top:-90px; border-radius:50%; border:1px solid rgba(224,190,127,.12); box-shadow:0 0 45px rgba(224,190,127,.05); }
+    .review-icon { color:#e5c17f; font-size:20px; margin-bottom:13px; }
+    .review-card h3 { margin:0 0 9px; color:#f3e5c9; font-size:16px; font-weight:650; }
+    .review-card p { margin:0; color:#a5a5a5; font-size:13px; line-height:1.65; }
+    .review-stat { display:block; margin:0 0 7px; color:#f0d39a; font:500 clamp(25px,4vw,36px)/1 Georgia,serif; letter-spacing:-.04em; }
+    .review-source { display:inline-block; margin-top:13px; color:#d9b779; font-size:11px; text-decoration:none; border-bottom:1px solid #6b5635; padding-bottom:2px; }
+    .review-source:hover { color:#fff0cf; }
+    .review-note { margin:18px auto 0; text-align:center; color:#666; font-size:11px; line-height:1.6; }
+    .review-divider { display:flex; align-items:center; gap:14px; margin:0 auto 24px; color:#6e5a39; font-size:11px; letter-spacing:.2em; text-transform:uppercase; }
+    .review-divider::before,.review-divider::after { content:""; flex:1; height:1px; background:linear-gradient(90deg,transparent,#3c3020,transparent); }
+    @media(max-width:600px) { .review-grid { grid-template-columns:1fr; } .review-card { min-height:0; padding:21px; } .year-review { margin-top:52px; } }
+\n    @media (max-width: 480px) {
       body { padding: 13px; }
       main { padding: 104px 13px 23px; border-radius: 25px; }
       .timer { gap: 7px; margin-top: 33px; }
@@ -187,7 +202,58 @@
       <button id="copy" type="button"><span aria-hidden="true">▢</span> Copy link</button>
     </div>
     <div class="footer">Midnight · Magic · New beginnings <span>✦</span></div>
-  </main>
+  </main>\n
+  <section class="year-review" aria-labelledby="review-heading">
+    <div class="review-divider">A look back</div>
+    <div class="review-kicker">India · 2026 year in review</div>
+    <h2 class="review-title" id="review-heading">A year of <span>big leaps.</span></h2>
+    <p class="review-intro">From deep space to the deep ocean, from world-class sport to home-grown technology, here are a few milestones that made 2026 memorable for India.</p>
+    <div class="review-grid">
+      <article class="review-card">
+        <div class="review-icon" aria-hidden="true">✧</div>
+        <span class="review-stat">1,000 km</span>
+        <h3>Quantum leap</h3>
+        <p>India demonstrated a 1,000-kilometre quantum key distribution network, a major milestone for secure quantum communication.</p>
+        <a class="review-source" href="https://www.pib.gov.in/PressReleasePage.aspx?PRID=2355947&lang=1&reg=3" target="_blank" rel="noopener">Official science review ↗</a>
+      </article>
+      <article class="review-card">
+        <div class="review-icon" aria-hidden="true">◎</div>
+        <span class="review-stat">114 medals</span>
+        <h3>Para-sport excellence</h3>
+        <p>India recorded its best-ever Asian Para Games campaign, earning 114 medals: 30 gold, 35 silver and 49 bronze.</p>
+        <a class="review-source" href="https://www.pib.gov.in/PressReleseDetailm.aspx?PRID=2350528&lang=1&reg=1" target="_blank" rel="noopener">Official sports review ↗</a>
+      </article>
+      <article class="review-card">
+        <div class="review-icon" aria-hidden="true">✦</div>
+        <span class="review-stat">Vikram-I</span>
+        <h3>Private space milestone</h3>
+        <p>Skyroot Aerospace achieved India's first private orbital launch from Indian soil, while ISRO advanced satellite, propulsion and Gaganyaan work.</p>
+        <a class="review-source" href="https://www.pib.gov.in/PressReleasePage.aspx?PRID=2350944&lang=1&reg=3" target="_blank" rel="noopener">Department of Space review ↗</a>
+      </article>
+      <article class="review-card">
+        <div class="review-icon" aria-hidden="true">⌁</div>
+        <span class="review-stat">25.47 billion</span>
+        <h3>Digital India at scale</h3>
+        <p>UPI reached a monthly high of 25.47 billion transactions, while DigiLocker crossed 78 crore registered users.</p>
+        <a class="review-source" href="https://www.pib.gov.in/PressReleseDetailm.aspx?PRID=2353332&lang=1&reg=3" target="_blank" rel="noopener">Official digital review ↗</a>
+      </article>
+      <article class="review-card">
+        <div class="review-icon" aria-hidden="true">◉</div>
+        <span class="review-stat">504 metres</span>
+        <h3>Into the deep</h3>
+        <p>India's indigenous MATSYA submersible completed uncrewed open-sea trials to 504 metres in the Bay of Bengal.</p>
+        <a class="review-source" href="https://www.pib.gov.in/PressReleasePage.aspx?PRID=2355906&lang=1&reg=3" target="_blank" rel="noopener">Official Earth sciences review ↗</a>
+      </article>
+      <article class="review-card">
+        <div class="review-icon" aria-hidden="true">◇</div>
+        <span class="review-stat">92 nations</span>
+        <h3>India hosts global AI dialogue</h3>
+        <p>The India AI Impact Summit brought the global conversation to the Global South. Its New Delhi Declaration was endorsed by 92 countries and international organisations.</p>
+        <a class="review-source" href="https://www.pib.gov.in/PressReleseDetailm.aspx?PRID=2353332&lang=1&reg=3" target="_blank" rel="noopener">Official digital review ↗</a>
+      </article>
+    </div>
+    <p class="review-note">A selection of reported milestones, not an exhaustive ranking. Figures and descriptions are drawn from Government of India year-end reviews published in December 2026.</p>
+  </section>
 
   <script>
     (() => {
