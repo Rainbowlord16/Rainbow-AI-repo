@@ -402,5 +402,16 @@
       window.requestAnimationFrame(draw);
     })();
   </script>
+  <script>
+    // Remove any accidentally rendered escaped-newline marker from the page.
+    document.querySelectorAll("body *").forEach((el) => {
+      [...el.childNodes].forEach((node) => {
+        if (node.nodeType === Node.TEXT_NODE && /^\\n$/.test(node.textContent.trim())) node.remove();
+      });
+    });
+    [...document.body.childNodes].forEach((node) => {
+      if (node.nodeType === Node.TEXT_NODE && /^\\n$/.test(node.textContent.trim())) node.remove();
+    });
+  </script>
 </body>
 </html>
