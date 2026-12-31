@@ -357,20 +357,64 @@
       window.addEventListener("resize", resize, { passive: true });
       resize();
 
+      let fireworkNoiseBuffer = null;
       function playFireworkSound(grand) {
         if (!soundEnabled || !audioContext) return;
         const now = audioContext.currentTime;
-        const oscillator = audioContext.createOscillator();
-        const gain = audioContext.createGain();
-        oscillator.type = "sine";
-        oscillator.frequency.setValueAtTime(grand ? 520 : 680, now);
-        oscillator.frequency.exponentialRampToValueAtTime(grand ? 75 : 115, now + (grand ? .48 : .30));
-        gain.gain.setValueAtTime(grand ? .12 : .075, now);
-        gain.gain.exponentialRampToValueAtTime(.001, now + (grand ? .5 : .32));
-        oscillator.connect(gain);
-        gain.connect(audioContext.destination);
-        oscillator.start(now);
-        oscillator.stop(now + (grand ? .52 : .34));
+        const duration = grand ? 1.25 : .82;
+
+        // A deep, rounded report gives the burst its physical impact.
+        const boom = audioContext.createOscillator();
+        const boomGain = audioContext.createGain();
+        boom.type = "sine";
+        boom.frequency.setValueAtTime(grand ? 105 : 135, now);
+        boom.frequency.exponentialRampToValueAtTime(34, now + .42);
+        boomGain.gain.setValueAtTime(grand ? .24 : .15, now);
+        boomGain.gain.exponentialRampToValueAtTime(.001, now + .58);
+        boom.connect(boomGain);
+        boomGain.connect(audioContext.destination);
+        boom.start(now);
+        boom.stop(now + .6);
+
+        // Filtered noise creates the airy crack and rolling firework tail.
+        if (!fireworkNoiseBuffer) {
+          const length = Math.ceil(audioContext.sampleRate * 1.5);
+          fireworkNoiseBuffer = audioContext.createBuffer(1, length, audioContext.sampleRate);
+          const data = fireworkNoiseBuffer.getChannelData(0);
+          for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / length * .18);
+        }
+        const crack = audioContext.createBufferSource();
+        const lowpass = audioContext.createBiquadFilter();
+        const crackGain = audioContext.createGain();
+        crack.buffer = fireworkNoiseBuffer;
+        lowpass.type = "lowpass";
+        lowpass.frequency.setValueAtTime(grand ? 4200 : 3000, now);
+        lowpass.frequency.exponentialRampToValueAtTime(650, now + duration);
+        crackGain.gain.setValueAtTime(grand ? .20 : .12, now);
+        crackGain.gain.exponentialRampToValueAtTime(.001, now + duration);
+        crack.connect(lowpass);
+        lowpass.connect(crackGain);
+        crackGain.connect(audioContext.destination);
+        crack.start(now);
+        crack.stop(now + duration);
+
+        // A few bright, short sparkles sit above the rumble.
+        const sparkCount = grand ? 7 : 4;
+        for (let i = 0; i < sparkCount; i++) {
+          const at = now + .10 + Math.random() * (grand ? .72 : .42);
+          const spark = audioContext.createOscillator();
+          const sparkleGain = audioContext.createGain();
+          spark.type = "sine";
+          const pitch = 1250 + Math.random() * 1900;
+          spark.frequency.setValueAtTime(pitch, at);
+          spark.frequency.exponentialRampToValueAtTime(pitch * .62, at + .10);
+          sparkleGain.gain.setValueAtTime(grand ? .025 : .014, at);
+          sparkleGain.gain.exponentialRampToValueAtTime(.001, at + .12);
+          spark.connect(sparkleGain);
+          sparkleGain.connect(audioContext.destination);
+          spark.start(at);
+          spark.stop(at + .13);
+        }
       }
 
       function burst(x = width * (.12 + Math.random() * .76), y = height * (.12 + Math.random() * .52), grand = false) {
