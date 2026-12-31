@@ -424,7 +424,7 @@
       function speakNewYearGreeting() {
         if (!soundEnabled || !("speechSynthesis" in window)) return;
         window.speechSynthesis.cancel();
-        const greeting = new SpeechSynthesisUtterance("Happy New Year! Welcome to 2027!");
+        const greeting = new SpeechSynthesisUtterance("Happy New Year!");
         greeting.lang = "en-IN";
         greeting.rate = 0.94;
         greeting.pitch = 1.12;
