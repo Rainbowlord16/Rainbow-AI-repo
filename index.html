@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080b20">
+<meta property="og:title" content="New Year 2027 — Live Countdown">
+<meta property="og:description" content="Count down the final moments to 2027 with us!">
+<title>New Year 2027 | Live Countdown</title>
+<style>
+:root{color-scheme:dark;--gold:#ffd98a;--muted:#a9b2d0}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{min-height:100svh;overflow:hidden;color:#fff;background:radial-gradient(ellipse at 50% 42%,#202653 0%,#101633 38%,#080b20 76%,#050713 100%);display:grid;place-items:center;padding:24px}
+#sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.glow{position:fixed;width:70vw;height:70vw;max-width:700px;max-height:700px;border-radius:50%;background:#5964d8;filter:blur(130px);opacity:.13;pointer-events:none}
+main{position:relative;z-index:1;width:min(760px,100%);text-align:center;padding:clamp(24px,5vw,54px) 18px}
+.eyebrow{letter-spacing:.28em;text-transform:uppercase;color:var(--gold);font-size:clamp(10px,2vw,13px);font-weight:700}
+h1{font-family:Georgia,"Times New Roman",serif;font-weight:500;font-size:clamp(52px,12vw,104px);line-height:.98;margin:18px 0 12px;letter-spacing:-.055em;text-shadow:0 5px 40px #d9a84a30}
+h1 span{color:var(--gold)}
+.subtitle{color:var(--muted);font-size:clamp(14px,2.8vw,18px);margin:0 0 42px}
+.timer{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,2vw,18px);max-width:680px;margin:0 auto}
+.unit{padding:clamp(14px,3vw,25px) 5px;border:1px solid #ffffff20;border-radius:18px;background:linear-gradient(145deg,#ffffff12,#ffffff05);box-shadow:inset 0 1px #ffffff12,0 15px 45px #0002;backdrop-filter:blur(12px)}
+.number{font-variant-numeric:tabular-nums;font-size:clamp(34px,8vw,68px);font-weight:650;letter-spacing:-.06em;line-height:1.1;color:#fff}
+.label{margin-top:8px;font-size:clamp(9px,1.8vw,12px);letter-spacing:.17em;color:#b9c1dc;font-weight:700}
+.date{margin:28px 0 0;color:#c5cbe0;font-size:14px}
+.progress-wrap{max-width:420px;margin:24px auto 0}
+.progress-label{display:flex;justify-content:space-between;color:#9da8c8;font-size:11px;margin-bottom:8px}
+.track{height:4px;background:#ffffff18;border-radius:10px;overflow:hidden}
+.bar{height:100%;width:0;background:linear-gradient(90deg,#b78bff,var(--gold));border-radius:10px;transition:width .8s linear}
+.actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:34px}
+button{appearance:none;border:1px solid #ffffff30;border-radius:999px;padding:13px 22px;background:#ffffff12;color:#fff;font:600 14px inherit;cursor:pointer;backdrop-filter:blur(8px);transition:transform .2s,background .2s}
+button.primary{background:linear-gradient(135deg,#f7d58a,#c99548);color:#21172a;border:0;box-shadow:0 8px 28px #d3a45b35}
+button:active{transform:scale(.97)}
+.footer{margin-top:42px;color:#7f89aa;font-size:12px}
+.celebration{display:none;font-family:Georgia,serif;color:var(--gold);font-size:clamp(28px,7vw,54px);margin:28px 0 0;text-shadow:0 0 30px #ffd98a66}
+@media(max-width:420px){body{padding:12px}.timer{gap:7px}.unit{border-radius:13px}.subtitle{margin-bottom:32px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas><div class="glow"></div>
+<main>
+  <div class="eyebrow">✦ A brand new beginning ✦</div>
+  <h1>Hello, <span>2027</span></h1>
+  <p class="subtitle">The next chapter begins in…</p>
+  <section class="timer" aria-label="Countdown to New Year 2027">
+    <div class="unit"><div class="number" id="days">00</div><div class="label">DAYS</div></div>
+    <div class="unit"><div class="number" id="hours">00</div><div class="label">HOURS</div></div>
+    <div class="unit"><div class="number" id="minutes">00</div><div class="label">MINUTES</div></div>
+    <div class="unit"><div class="number" id="seconds">00</div><div class="label">SECONDS</div></div>
+  </section>
+  <div class="date" id="dateLine">January 1, 2027 · 12:00 AM · India Standard Time</div>
+  <div class="progress-wrap"><div class="progress-label"><span>COUNTDOWN</span><span id="percent">Loading…</span></div><div class="track"><div class="bar" id="bar"></div></div></div>
+  <div class="celebration" id="celebration">🎆 Happy New Year 2027! 🎆</div>
+  <div class="actions"><button class="primary" id="share">↗ Share countdown</button><button id="copy">Copy link</button></div>
+  <div class="footer">Make a wish. Make it count. ✨</div>
+</main>
+<script>
+(() => {
+  // Midnight at the start of 1 January 2027 in India (UTC+05:30).
+  const target = new Date("2027-01-01T00:00:00+05:30").getTime();
+  const start = new Date("2026-01-01T00:00:00+05:30").getTime();
+  const $ = id => document.getElementById(id);
+  const pad = n => String(n).padStart(2,"0");
+  let celebrated = false;
+  function tick(){
+    const now = Date.now(), left = Math.max(0,target-now);
+    $("days").textContent = pad(Math.floor(left/86400000));
+    $("hours").textContent = pad(Math.floor(left%86400000/3600000));
+    $("minutes").textContent = pad(Math.floor(left%3600000/60000));
+    $("seconds").textContent = pad(Math.floor(left%60000/1000));
+    const p = Math.min(100,Math.max(0,(now-start)/(target-start)*100));
+    $("bar").style.width = p+"%"; $("percent").textContent = p.toFixed(2)+"%";
+    if(left===0 && !celebrated){celebrated=true;$("celebration").style.display="block";launchFireworks();}
+  }
+  tick(); setInterval(tick,250);
+  const shareData={title:"New Year 2027 — Live Countdown",text:"Count down to 2027 with me! 🎆",url:location.href};
+  $("share").addEventListener("click",async()=>{
+    try{if(navigator.share) await navigator.share(shareData);else await navigator.clipboard.writeText(location.href),$("share").textContent="✓ Link copied";}
+    catch(e){if(e.name!=="AbortError") copyLink();}
+  });
+  async function copyLink(){try{await navigator.clipboard.writeText(location.href);$("copy").textContent="✓ Copied!";setTimeout(()=>$("copy").textContent="Copy link",1800)}catch(e){prompt("Copy this link:",location.href)}}
+  $("copy").addEventListener("click",copyLink);
+  // Lightweight ambient stars and celebratory fireworks.
+  const canvas=$("sky"),ctx=canvas.getContext("2d");let w,h,dpr,stars=[],particles=[];
+  function resize(){dpr=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;canvas.width=w*dpr;canvas.height=h*dpr;canvas.style.width=w+"px";canvas.style.height=h+"px";ctx.setTransform(dpr,0,0,dpr,0,0);stars=Array.from({length:Math.min(130,Math.floor(w*h/6500))},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.4+.3,a:Math.random(),s:Math.random()*.018+.004}));}
+  addEventListener("resize",resize);resize();
+  function burst(x=Math.random()*w,y=Math.random()*h*.65){const hue=[38,190,265,330][Math.floor(Math.random()*4)];for(let i=0;i<65;i++){let a=Math.random()*Math.PI*2,sp=Math.random()*4+1;particles.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1,hue,size:Math.random()*2+1})}}
+  function launchFireworks(){for(let i=0;i<7;i++)setTimeout(()=>burst(),i*380)}
+  let lastBurst=0;
+  function draw(t){ctx.clearRect(0,0,w,h);for(const s of stars){s.a+=s.s;if(s.a>1||s.a<0)s.s*=-1;ctx.globalAlpha=Math.max(.15,Math.min(1,s.a));ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;
+    if(Date.now()>=target && t-lastBurst>850){burst();lastBurst=t}
+    particles=particles.filter(p=>p.life>0);for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.vy+=.025;p.vx*=.99;p.life-=.012;ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=`hsl(${p.hue} 100% 70%)`;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;requestAnimationFrame(draw)}
+  requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>
