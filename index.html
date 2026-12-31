@@ -34,7 +34,7 @@
       background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.18'/%3E%3C/svg%3E");
       mix-blend-mode: soft-light;
     }
-    #sky { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    #sky { position: fixed; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; }
     .aurora {
       position: fixed; width: min(68vw, 760px); aspect-ratio: 1; border-radius: 50%;
       left: 50%; top: 48%; transform: translate(-50%,-50%);
@@ -361,7 +361,7 @@
       function launchFireworks(moment = "welcome") {
         const grand = moment === "midnight";
         fireworksUntil = Math.max(fireworksUntil, performance.now() + (grand ? 22000 : 10500));
-        const count = grand ? 19 : 10;
+        const count = grand ? 19 : (reducedMotion ? 3 : 10);
         for (let i = 0; i < count; i++) {
           window.setTimeout(() => {
             burst(width * (.08 + Math.random() * .84), height * (.10 + Math.random() * .52), grand);
@@ -372,8 +372,8 @@
         }
       }
 
-      // A welcome volley greets every fresh visit. Midnight gets its own grand finale.
-      if (!reducedMotion) window.setTimeout(() => launchFireworks("welcome"), 550);
+      // A welcome volley greets every fresh visit, including reduced-motion devices.
+      window.setTimeout(() => launchFireworks("welcome"), 180);
       function draw(time) {
         ctx.clearRect(0, 0, width, height);
         for (const star of stars) {
@@ -390,20 +390,16 @@
         }
         particles = particles.filter(p => p.life > 0);
         for (const p of particles) {
-          p.x += p.vx; p.y += p.vy; p.vy += .026; p.vx *= .988; p.life -= p.decay || .014;
+          if (!reducedMotion) { p.x += p.vx; p.y += p.vy; p.vy += .026; p.vx *= .988; }
+          p.life -= reducedMotion ? .035 : (p.decay || .014);
           ctx.globalAlpha = Math.max(0, p.life);
           ctx.fillStyle = `hsl(${p.hue} 100% 72%)`;
           ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
         }
         ctx.globalAlpha = 1;
-        if (!reducedMotion) window.requestAnimationFrame(draw);
-      }
-      if (reducedMotion) {
-        ctx.fillStyle = "rgba(255,255,255,.7)";
-        for (const star of stars) { ctx.beginPath(); ctx.arc(star.x, star.y, star.r, 0, Math.PI * 2); ctx.fill(); }
-      } else {
         window.requestAnimationFrame(draw);
       }
+      window.requestAnimationFrame(draw);
     })();
   </script>
 </body>
