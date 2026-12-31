@@ -1,15 +1,13 @@
-# New Year 2027 Countdown
+# New Year
 
-A standalone New Year countdown website by RainbowLord.
+A standalone New Year 2027 live countdown website.
+
+## Website
+
+https://rainbowlord16.github.io/New-Year/
 
 ## GitHub Pages
 
-This project is configured to deploy from the `main` branch using GitHub Actions. Add the website as `index.html` in the repository root, then enable GitHub Pages with **GitHub Actions** as the build and deployment source under **Settings → Pages**.
+The site is deployed from the `main` branch using the GitHub Actions workflow in `.github/workflows/pages.yml`.
 
-The published site will be:
-
-https://rainbowlord16.github.io/Rainbow-AI-repo/
-
-## Deployment
-
-Every push to `main` that changes the site or workflow triggers a Pages deployment.
+If Pages has not yet been enabled, open **Settings → Pages** and choose **GitHub Actions** as the build and deployment source.
