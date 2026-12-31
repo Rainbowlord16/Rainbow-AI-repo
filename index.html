@@ -289,6 +289,7 @@
             byId("celebration").style.display = "block";
             if (!reducedMotion) launchFireworks("midnight");
             playNewYearSong();
+            speakNewYearGreeting();
           }
         }
       }
@@ -417,6 +418,21 @@
           spark.start(at);
           spark.stop(at + .13);
         }
+      }
+
+      // Spoken New Year greeting, using the device's built-in speech voice.
+      function speakNewYearGreeting() {
+        if (!soundEnabled || !("speechSynthesis" in window)) return;
+        window.speechSynthesis.cancel();
+        const greeting = new SpeechSynthesisUtterance("Happy New Year! Welcome to 2027!");
+        greeting.lang = "en-IN";
+        greeting.rate = 0.94;
+        greeting.pitch = 1.12;
+        greeting.volume = 1;
+        const voices = window.speechSynthesis.getVoices();
+        const indianEnglish = voices.find(voice => /^en-IN$/i.test(voice.lang));
+        if (indianEnglish) greeting.voice = indianEnglish;
+        window.speechSynthesis.speak(greeting);
       }
 
       // Original New Year fanfare, composed for this page (not a commercial recording).
