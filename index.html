@@ -133,7 +133,7 @@
     .footer { margin-top: 34px; color: #8791b2; font-size: 11px; letter-spacing: .04em; }
     .footer span { color: #d7b779; }
 
-    .year-review { position:relative; z-index:1; width:min(1040px,100%); margin:clamp(48px,8vw,88px) auto 28px; text-align:left; }
+    .year-review { width:min(1040px,100%); margin:clamp(48px,8vw,88px) auto 28px; text-align:left; }
     .review-kicker { color:#d9b779; font-size:10px; font-weight:800; letter-spacing:.28em; text-transform:uppercase; text-align:center; }
     .review-title { margin:14px 0 10px; text-align:center; font:500 clamp(35px,7vw,66px)/1 Georgia,serif; letter-spacing:-.045em; }
     .review-title span { color:#e9c987; }
@@ -401,17 +401,6 @@
       }
       window.requestAnimationFrame(draw);
     })();
-  </script>
-  <script>
-    // Remove any accidentally rendered escaped-newline marker from the page.
-    document.querySelectorAll("body *").forEach((el) => {
-      [...el.childNodes].forEach((node) => {
-        if (node.nodeType === Node.TEXT_NODE && /^\\n$/.test(node.textContent.trim())) node.remove();
-      });
-    });
-    [...document.body.childNodes].forEach((node) => {
-      if (node.nodeType === Node.TEXT_NODE && /^\\n$/.test(node.textContent.trim())) node.remove();
-    });
   </script>
 </body>
 </html>
