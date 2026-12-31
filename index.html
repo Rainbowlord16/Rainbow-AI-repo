@@ -288,6 +288,7 @@
             celebrated = true;
             byId("celebration").style.display = "block";
             if (!reducedMotion) launchFireworks("midnight");
+            playNewYearSong();
           }
         }
       }
@@ -324,8 +325,9 @@
           if (!audioContext) audioContext = new AudioCtor();
           await audioContext.resume();
           soundEnabled = true;
-          byId("sound").innerHTML = "<span aria-hidden='true'>♫</span> Sound on";
+          byId("sound").innerHTML = "<span aria-hidden='true'>♫</span> Sound + song on";
           byId("sound").setAttribute("aria-pressed", "true");
+          playNewYearSong();
         } catch {
           byId("sound").textContent = "Sound unavailable";
         }
@@ -415,6 +417,56 @@
           spark.start(at);
           spark.stop(at + .13);
         }
+      }
+
+      // Original New Year fanfare, composed for this page (not a commercial recording).
+      function playNewYearSong() {
+        if (!soundEnabled || !audioContext) return;
+        const now = audioContext.currentTime + .04;
+        const beat = .29;
+        const melody = [
+          [659.25,0],[783.99,1],[987.77,2],[783.99,3],
+          [880.00,4],[1046.50,5],[1174.66,6],[1046.50,7],
+          [987.77,8],[1174.66,9],[1318.51,10],[1567.98,12]
+        ];
+        const chords = [
+          [261.63,329.63,392.00], [293.66,369.99,440.00],
+          [196.00,246.94,293.66], [261.63,329.63,392.00]
+        ];
+        melody.forEach(([frequency, step], index) => {
+          const at = now + step * beat;
+          const osc = audioContext.createOscillator();
+          const gain = audioContext.createGain();
+          const shimmer = audioContext.createOscillator();
+          const shimmerGain = audioContext.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(frequency, at);
+          gain.gain.setValueAtTime(.0001, at);
+          gain.gain.exponentialRampToValueAtTime(index === melody.length - 1 ? .17 : .105, at + .025);
+          gain.gain.exponentialRampToValueAtTime(.0001, at + beat * (index === melody.length - 1 ? 3.2 : 1.65));
+          shimmer.type = "sine";
+          shimmer.frequency.setValueAtTime(frequency * 2.01, at);
+          shimmerGain.gain.setValueAtTime(.0001, at);
+          shimmerGain.gain.exponentialRampToValueAtTime(.022, at + .02);
+          shimmerGain.gain.exponentialRampToValueAtTime(.0001, at + .42);
+          osc.connect(gain); gain.connect(audioContext.destination);
+          shimmer.connect(shimmerGain); shimmerGain.connect(audioContext.destination);
+          osc.start(at); osc.stop(at + beat * 3.3);
+          shimmer.start(at); shimmer.stop(at + .44);
+        });
+        chords.forEach((notes, chordIndex) => notes.forEach((frequency) => {
+          const at = now + chordIndex * beat * 4;
+          const osc = audioContext.createOscillator();
+          const gain = audioContext.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(frequency, at);
+          gain.gain.setValueAtTime(.0001, at);
+          gain.gain.exponentialRampToValueAtTime(.018, at + .12);
+          gain.gain.setValueAtTime(.018, at + beat * 3.4);
+          gain.gain.exponentialRampToValueAtTime(.0001, at + beat * 4);
+          osc.connect(gain); gain.connect(audioContext.destination);
+          osc.start(at); osc.stop(at + beat * 4.05);
+        }));
       }
 
       function burst(x = width * (.12 + Math.random() * .76), y = height * (.12 + Math.random() * .52), grand = false) {
