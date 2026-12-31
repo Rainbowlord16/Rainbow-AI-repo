@@ -1,4 +1,4 @@
-name: Deploy New Year 2027 Countdown to GitHub Pages
+name: Deploy New Year 2027 Countdown to GitHub Pages # automatic Pages enablement
 
 on:
   push:
