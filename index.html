@@ -292,8 +292,7 @@
               // A denser golden finale follows the opening volley.
               window.setTimeout(() => launchFireworks("finale"), 18000);
             }
-            speakNewYearGreeting();
-            playNewYearSong();
+            if (!speakNewYearGreeting()) playNewYearSong();
           }
         }
       }
@@ -426,7 +425,7 @@
 
       // Spoken New Year greeting, using the device's built-in speech voice.
       function speakNewYearGreeting() {
-        if (!soundEnabled || !("speechSynthesis" in window)) return;
+        if (!soundEnabled || !("speechSynthesis" in window)) return false;
         window.speechSynthesis.cancel();
         const greeting = new SpeechSynthesisUtterance("Happy New Year!");
         greeting.lang = "en-IN";
@@ -436,7 +435,10 @@
         const voices = window.speechSynthesis.getVoices();
         const indianEnglish = voices.find(voice => /^en-IN$/i.test(voice.lang));
         if (indianEnglish) greeting.voice = indianEnglish;
+        greeting.onend = playNewYearSong;
+        greeting.onerror = playNewYearSong;
         window.speechSynthesis.speak(greeting);
+        return true;
       }
 
       // Original New Year fanfare, composed for this page (not a commercial recording).
