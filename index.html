@@ -287,9 +287,13 @@
           if (!celebrated) {
             celebrated = true;
             byId("celebration").style.display = "block";
-            if (!reducedMotion) launchFireworks("midnight");
-            playNewYearSong();
+            if (!reducedMotion) {
+              launchFireworks("midnight");
+              // A denser golden finale follows the opening volley.
+              window.setTimeout(() => launchFireworks("finale"), 18000);
+            }
             speakNewYearGreeting();
+            playNewYearSong();
           }
         }
       }
@@ -487,7 +491,14 @@
 
       function burst(x = width * (.12 + Math.random() * .76), y = height * (.12 + Math.random() * .52), grand = false) {
         playFireworkSound(grand);
-        const palettes = [[42, 48, 54], [185, 195, 205], [265, 275, 285], [325, 335, 345], [0, 12, 22]];
+        const palettes = [
+          [38, 44, 50, 56],       // champagne gold
+          [0, 8, 14, 350],        // festive crimson
+          [185, 192, 200, 208],   // icy blue
+          [265, 275, 285, 295],   // violet
+          [325, 335, 345, 355],   // pink
+          [48, 52, 58, 62]        // bright golden finale
+        ];
         const palette = palettes[Math.floor(Math.random() * palettes.length)];
         const hue = palette[Math.floor(Math.random() * palette.length)];
         const count = grand ? 105 : 72;
@@ -503,16 +514,30 @@
         }
       }
       function launchFireworks(moment = "welcome") {
-        const grand = moment === "midnight";
-        fireworksUntil = Math.max(fireworksUntil, performance.now() + (grand ? 22000 : 10500));
-        const count = grand ? 19 : (reducedMotion ? 3 : 10);
+        const grand = moment !== "welcome";
+        const finale = moment === "finale";
+        const duration = finale ? 28000 : (grand ? 36000 : 10500);
+        fireworksUntil = Math.max(fireworksUntil, performance.now() + duration);
+        const count = finale ? 36 : (grand ? 30 : (reducedMotion ? 3 : 10));
+        const interval = finale ? 185 : (grand ? 245 : 430);
         for (let i = 0; i < count; i++) {
           window.setTimeout(() => {
-            burst(width * (.08 + Math.random() * .84), height * (.10 + Math.random() * .52), grand);
-            if (grand && i % 3 === 0) {
-              window.setTimeout(() => burst(width * (.12 + Math.random() * .76), height * (.12 + Math.random() * .48), true), 170);
+            const x = width * (.07 + Math.random() * .86);
+            const y = height * (.08 + Math.random() * .48);
+            burst(x, y, grand);
+            if (grand && i % (finale ? 2 : 3) === 0) {
+              window.setTimeout(() => burst(
+                width * (.10 + Math.random() * .80),
+                height * (.08 + Math.random() * .44),
+                true
+              ), finale ? 90 : 130);
             }
-          }, i * (grand ? 310 : 430));
+            if (finale && i % 6 === 0) {
+              window.setTimeout(() => {
+                burst(width * (.25 + Math.random() * .5), height * (.12 + Math.random() * .3), true);
+              }, 210);
+            }
+          }, i * interval);
         }
       }
 
