@@ -264,6 +264,8 @@
       const pad = n => String(n).padStart(2, "0");
       const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       let celebrated = false;
+      let fireworksUntil = 0;
+      let lastBurst = 0;
 
       function tick() {
         const now = Date.now();
@@ -281,7 +283,7 @@
           if (!celebrated) {
             celebrated = true;
             byId("celebration").style.display = "block";
-            if (!reducedMotion) launchFireworks();
+            if (!reducedMotion) launchFireworks("midnight");
           }
         }
       }
@@ -338,16 +340,38 @@
       window.addEventListener("resize", resize, { passive: true });
       resize();
 
-      function burst(x = Math.random() * width, y = Math.random() * height * .62) {
-        const hue = [38, 190, 265, 330][Math.floor(Math.random() * 4)];
-        for (let i = 0; i < 58; i++) {
-          const angle = Math.random() * Math.PI * 2, speed = Math.random() * 3.5 + .8;
-          particles.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, life: 1, hue, size: Math.random() * 1.8 + .7 });
+      function burst(x = width * (.12 + Math.random() * .76), y = height * (.12 + Math.random() * .52), grand = false) {
+        const palettes = [[42, 48, 54], [185, 195, 205], [265, 275, 285], [325, 335, 345], [0, 12, 22]];
+        const palette = palettes[Math.floor(Math.random() * palettes.length)];
+        const hue = palette[Math.floor(Math.random() * palette.length)];
+        const count = grand ? 105 : 72;
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = (Math.random() * (grand ? 5.4 : 4.2) + 1.1) * (grand ? 1 : .82);
+          particles.push({
+            x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+            life: 1, hue: hue + (Math.random() * 12 - 6),
+            size: Math.random() * (grand ? 2.4 : 1.9) + .7,
+            decay: Math.random() * .009 + (grand ? .008 : .011)
+          });
         }
       }
-      function launchFireworks() {
-        for (let i = 0; i < 7; i++) window.setTimeout(() => burst(), i * 380);
+      function launchFireworks(moment = "welcome") {
+        const grand = moment === "midnight";
+        fireworksUntil = Math.max(fireworksUntil, performance.now() + (grand ? 22000 : 10500));
+        const count = grand ? 19 : 10;
+        for (let i = 0; i < count; i++) {
+          window.setTimeout(() => {
+            burst(width * (.08 + Math.random() * .84), height * (.10 + Math.random() * .52), grand);
+            if (grand && i % 3 === 0) {
+              window.setTimeout(() => burst(width * (.12 + Math.random() * .76), height * (.12 + Math.random() * .48), true), 170);
+            }
+          }, i * (grand ? 310 : 430));
+        }
       }
+
+      // A welcome volley greets every fresh visit. Midnight gets its own grand finale.
+      if (!reducedMotion) window.setTimeout(() => launchFireworks("welcome"), 550);
       function draw(time) {
         ctx.clearRect(0, 0, width, height);
         for (const star of stars) {
@@ -358,10 +382,13 @@
           ctx.beginPath(); ctx.arc(star.x, star.y, star.r, 0, Math.PI * 2); ctx.fill();
         }
         ctx.globalAlpha = 1;
-        if (Date.now() >= target && time - lastBurst > 1000) { burst(); lastBurst = time; }
+        if (time < fireworksUntil && time - lastBurst > 520) {
+          burst(width * (.08 + Math.random() * .84), height * (.10 + Math.random() * .50), true);
+          lastBurst = time;
+        }
         particles = particles.filter(p => p.life > 0);
         for (const p of particles) {
-          p.x += p.vx; p.y += p.vy; p.vy += .022; p.vx *= .99; p.life -= .014;
+          p.x += p.vx; p.y += p.vy; p.vy += .026; p.vx *= .988; p.life -= p.decay || .014;
           ctx.globalAlpha = Math.max(0, p.life);
           ctx.fillStyle = `hsl(${p.hue} 100% 72%)`;
           ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
